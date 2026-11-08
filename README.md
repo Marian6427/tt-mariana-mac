@@ -13,7 +13,7 @@ fundamental building block of every neural network.
 
 ## Submission target
 
-- **Shuttle:** TTSKY26a (SkyWater 130nm)
+- **Shuttle:** TTSKY26d (SkyWater 130nm)
 - **Tile size:** 1×1 (947 gates synthesized)
 - **Clock:** 50 MHz
 - **Top module:** `tt_um_mariana_mac`
