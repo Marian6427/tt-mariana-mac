@@ -72,7 +72,7 @@ async def read_acc16(dut):
 async def test_basic_mac(dut):
     """Test 1: Basic MAC — 3 × 4 = 12"""
     dut._log.info("=== Test 1: Basic MAC ===")
-    clock = Clock(dut.clk, 20, units="ns")  # 50 MHz
+    clock = Clock(dut.clk, 20, unit="ns")  # 50 MHz
     cocotb.start_soon(clock.start())
 
     await reset(dut)
@@ -90,7 +90,7 @@ async def test_basic_mac(dut):
 async def test_accumulate(dut):
     """Test 2: Accumulate 3*4 + 5*6 = 12 + 30 = 42"""
     dut._log.info("=== Test 2: Accumulate ===")
-    clock = Clock(dut.clk, 20, units="ns")
+    clock = Clock(dut.clk, 20, unit="ns")
     cocotb.start_soon(clock.start())
 
     await reset(dut)
@@ -110,7 +110,7 @@ async def test_accumulate(dut):
 async def test_signed(dut):
     """Test 3: Signed (-3) * 4 = -12"""
     dut._log.info("=== Test 3: Signed multiplication ===")
-    clock = Clock(dut.clk, 20, units="ns")
+    clock = Clock(dut.clk, 20, unit="ns")
     cocotb.start_soon(clock.start())
 
     await reset(dut)
@@ -129,7 +129,7 @@ async def test_signed(dut):
 async def test_dot_product(dut):
     """Test 4: Dot product [1,2,3,4] · [5,6,7,8] = 70"""
     dut._log.info("=== Test 4: Dot product ===")
-    clock = Clock(dut.clk, 20, units="ns")
+    clock = Clock(dut.clk, 20, unit="ns")
     cocotb.start_soon(clock.start())
 
     await reset(dut)
@@ -152,7 +152,7 @@ async def test_dot_product(dut):
 async def test_max_int8(dut):
     """Test 5: Maximum INT8 multiplication 127 * 127 = 16129"""
     dut._log.info("=== Test 5: Max INT8 ===")
-    clock = Clock(dut.clk, 20, units="ns")
+    clock = Clock(dut.clk, 20, unit="ns")
     cocotb.start_soon(clock.start())
 
     await reset(dut)
@@ -170,7 +170,7 @@ async def test_max_int8(dut):
 async def test_clear(dut):
     """Test 6: Clear sets accumulator to 0"""
     dut._log.info("=== Test 6: Clear ===")
-    clock = Clock(dut.clk, 20, units="ns")
+    clock = Clock(dut.clk, 20, unit="ns")
     cocotb.start_soon(clock.start())
 
     await reset(dut)
@@ -196,7 +196,7 @@ async def test_negative_negative(dut):
     Validates correct two's-complement signed multiplication on both operands.
     """
     dut._log.info("=== Test 7: Negative × Negative ===")
-    clock = Clock(dut.clk, 20, units="ns")
+    clock = Clock(dut.clk, 20, unit="ns")
     cocotb.start_soon(clock.start())
 
     await reset(dut)
@@ -219,7 +219,7 @@ async def test_mixed_signed_accumulate(dut):
     Validates accumulator handles signed addition with mixed-sign products.
     """
     dut._log.info("=== Test 8: Mixed signed accumulate ===")
-    clock = Clock(dut.clk, 20, units="ns")
+    clock = Clock(dut.clk, 20, unit="ns")
     cocotb.start_soon(clock.start())
 
     await reset(dut)
@@ -258,7 +258,7 @@ async def test_random_stress(dut):
     Reproducible via fixed seed.
     """
     dut._log.info("=== Test 9: Random stress (50 single MAC ops) ===")
-    clock = Clock(dut.clk, 20, units="ns")
+    clock = Clock(dut.clk, 20, unit="ns")
     cocotb.start_soon(clock.start())
     random.seed(42)  # reproducible
 
@@ -300,7 +300,7 @@ async def test_reset_recovery(dut):
       5. Verify result correct → unit fully recovered
     """
     dut._log.info("=== Test 10: Reset recovery ===")
-    clock = Clock(dut.clk, 20, units="ns")
+    clock = Clock(dut.clk, 20, unit="ns")
     cocotb.start_soon(clock.start())
 
     # Establish known state
