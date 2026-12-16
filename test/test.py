@@ -11,7 +11,17 @@ import random
 
 import cocotb
 from cocotb.clock import Clock
-from cocotb.triggers import ClockCycles, RisingEdge
+from cocotb.triggers import ClockCycles, FallingEdge, RisingEdge
+
+
+async def cycles(dut, n):
+    """Wait n clock cycles and stop on the falling edge.
+
+    Inputs are then changed mid-cycle, away from the rising edge, so the
+    gate-level simulation sees valid setup/hold timing on every flip-flop.
+    """
+    await ClockCycles(dut.clk, n)
+    await FallingEdge(dut.clk)
 
 
 async def reset(dut):
@@ -20,48 +30,46 @@ async def reset(dut):
     dut.ui_in.value = 0
     dut.uio_in.value = 0
     dut.rst_n.value = 0
-    await ClockCycles(dut.clk, 10)
+    await cycles(dut, 10)
     dut.rst_n.value = 1
-    await ClockCycles(dut.clk, 2)
+    await cycles(dut, 2)
 
 
 async def load_weight(dut, weight):
     """Phase 1: latch weight into weight_reg"""
     dut.ui_in.value = weight & 0xFF
     dut.uio_in.value = 0b00000001  # load_weight bit
-    await ClockCycles(dut.clk, 1)
+    await cycles(dut, 1)
     dut.uio_in.value = 0
-    await ClockCycles(dut.clk, 1)
+    await cycles(dut, 1)
 
 
 async def mac_compute(dut, activation):
     """Phase 2: rising edge of compute → acc += weight * activation"""
     dut.ui_in.value = activation & 0xFF
     dut.uio_in.value = 0b00000010  # compute bit (rising edge)
-    await ClockCycles(dut.clk, 2)
+    await cycles(dut, 2)
     dut.uio_in.value = 0
-    await ClockCycles(dut.clk, 2)
+    await cycles(dut, 2)
 
 
 async def clear_acc(dut):
     """Clear accumulator to zero"""
     dut.uio_in.value = 0b00000100  # clear bit
-    await ClockCycles(dut.clk, 1)
+    await cycles(dut, 1)
     dut.uio_in.value = 0
-    await ClockCycles(dut.clk, 1)
+    await cycles(dut, 1)
 
 
 async def read_acc16(dut):
     """Read 16-bit accumulator (LSB and MSB byte)"""
     # Read low byte
     dut.uio_in.value = 0b00000000  # byte_sel = 0
-    await ClockCycles(dut.clk, 1)
-    dut._log.info(f"DIAG low  uo_out={dut.uo_out.value} uio_out={dut.uio_out.value}")
+    await cycles(dut, 1)
     low = int(dut.uo_out.value)
     # Read high byte
     dut.uio_in.value = 0b00001000  # byte_sel = 1
-    await ClockCycles(dut.clk, 1)
-    dut._log.info(f"DIAG high uo_out={dut.uo_out.value} uio_out={dut.uio_out.value}")
+    await cycles(dut, 1)
     high = int(dut.uo_out.value)
     # Combine, treat as signed 16-bit
     raw = (high << 8) | low
