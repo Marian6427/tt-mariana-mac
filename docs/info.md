@@ -101,7 +101,7 @@ parallel. This single-MAC chip is a teaching/proof-of-concept design that
 demonstrates:
 
 1. **The fundamental compute primitive** of all neural networks
-2. **Real silicon implementation** on SkyWater 130nm — not just simulation
+2. **Real silicon implementation** in 130nm open-source silicon (IHP) — not just simulation
 3. **A first step** toward larger custom accelerators (this MAC is a building
    block for systolic arrays, attention layers, etc.)
 

@@ -42,7 +42,7 @@ module tt_um_mariana_mac (
     // Bidirectional: [3:0]=input, [6:4]=output, [7]=input
     assign uio_oe = 8'b01110000;
     
-    // Registers
+    // Registers (asynchronous active-low reset: maps to the flip-flops' own reset pin)
     reg [7:0]  weight_reg;
     reg [31:0] accumulator;
     reg        overflow_reg;
@@ -62,7 +62,7 @@ module tt_um_mariana_mac (
     // Status
     assign uio_out = {1'b0, accumulator[31], done_reg, overflow_reg, 4'b0};
     
-    always @(posedge clk) begin
+    always @(posedge clk or negedge rst_n) begin
         if (!rst_n) begin
             weight_reg   <= 0;
             accumulator  <= 0;

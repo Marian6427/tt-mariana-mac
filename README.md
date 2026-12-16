@@ -13,8 +13,8 @@ fundamental building block of every neural network.
 
 ## Submission target
 
-- **Shuttle:** TTSKY26d (SkyWater 130nm)
-- **Tile size:** 1×1 (947 gates synthesized)
+- **Shuttle:** TTIHP27a (IHP SG13CMOS5L 130nm, closes 8 Mar 2027)
+- **Tile size:** 1×1 (947 gates in the earlier SkyWater synthesis)
 - **Clock:** 50 MHz
 - **Top module:** `tt_um_mariana_mac`
 
@@ -25,7 +25,7 @@ cd test
 make
 ```
 
-Should output: `TESTS=6 PASS=6 FAIL=0`
+Should output: `TESTS=10 PASS=10 FAIL=0`
 
 ## Hardware test (FPGA)
 

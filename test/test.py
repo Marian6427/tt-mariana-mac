@@ -11,7 +11,17 @@ import random
 
 import cocotb
 from cocotb.clock import Clock
-from cocotb.triggers import ClockCycles, RisingEdge
+from cocotb.triggers import ClockCycles, FallingEdge, RisingEdge
+
+
+async def cycles(dut, n):
+    """Wait n clock cycles and stop on the falling edge.
+
+    Inputs are then changed mid-cycle, away from the rising edge, so the
+    gate-level simulation sees valid setup/hold timing on every flip-flop.
+    """
+    await ClockCycles(dut.clk, n)
+    await FallingEdge(dut.clk)
 
 
 async def reset(dut):
@@ -20,46 +30,46 @@ async def reset(dut):
     dut.ui_in.value = 0
     dut.uio_in.value = 0
     dut.rst_n.value = 0
-    await ClockCycles(dut.clk, 10)
+    await cycles(dut, 10)
     dut.rst_n.value = 1
-    await ClockCycles(dut.clk, 2)
+    await cycles(dut, 2)
 
 
 async def load_weight(dut, weight):
     """Phase 1: latch weight into weight_reg"""
     dut.ui_in.value = weight & 0xFF
     dut.uio_in.value = 0b00000001  # load_weight bit
-    await ClockCycles(dut.clk, 1)
+    await cycles(dut, 1)
     dut.uio_in.value = 0
-    await ClockCycles(dut.clk, 1)
+    await cycles(dut, 1)
 
 
 async def mac_compute(dut, activation):
     """Phase 2: rising edge of compute → acc += weight * activation"""
     dut.ui_in.value = activation & 0xFF
     dut.uio_in.value = 0b00000010  # compute bit (rising edge)
-    await ClockCycles(dut.clk, 2)
+    await cycles(dut, 2)
     dut.uio_in.value = 0
-    await ClockCycles(dut.clk, 2)
+    await cycles(dut, 2)
 
 
 async def clear_acc(dut):
     """Clear accumulator to zero"""
     dut.uio_in.value = 0b00000100  # clear bit
-    await ClockCycles(dut.clk, 1)
+    await cycles(dut, 1)
     dut.uio_in.value = 0
-    await ClockCycles(dut.clk, 1)
+    await cycles(dut, 1)
 
 
 async def read_acc16(dut):
     """Read 16-bit accumulator (LSB and MSB byte)"""
     # Read low byte
     dut.uio_in.value = 0b00000000  # byte_sel = 0
-    await ClockCycles(dut.clk, 1)
+    await cycles(dut, 1)
     low = int(dut.uo_out.value)
     # Read high byte
     dut.uio_in.value = 0b00001000  # byte_sel = 1
-    await ClockCycles(dut.clk, 1)
+    await cycles(dut, 1)
     high = int(dut.uo_out.value)
     # Combine, treat as signed 16-bit
     raw = (high << 8) | low
@@ -72,7 +82,7 @@ async def read_acc16(dut):
 async def test_basic_mac(dut):
     """Test 1: Basic MAC — 3 × 4 = 12"""
     dut._log.info("=== Test 1: Basic MAC ===")
-    clock = Clock(dut.clk, 20, units="ns")  # 50 MHz
+    clock = Clock(dut.clk, 20, unit="ns")  # 50 MHz
     cocotb.start_soon(clock.start())
 
     await reset(dut)
@@ -90,7 +100,7 @@ async def test_basic_mac(dut):
 async def test_accumulate(dut):
     """Test 2: Accumulate 3*4 + 5*6 = 12 + 30 = 42"""
     dut._log.info("=== Test 2: Accumulate ===")
-    clock = Clock(dut.clk, 20, units="ns")
+    clock = Clock(dut.clk, 20, unit="ns")
     cocotb.start_soon(clock.start())
 
     await reset(dut)
@@ -110,7 +120,7 @@ async def test_accumulate(dut):
 async def test_signed(dut):
     """Test 3: Signed (-3) * 4 = -12"""
     dut._log.info("=== Test 3: Signed multiplication ===")
-    clock = Clock(dut.clk, 20, units="ns")
+    clock = Clock(dut.clk, 20, unit="ns")
     cocotb.start_soon(clock.start())
 
     await reset(dut)
@@ -129,7 +139,7 @@ async def test_signed(dut):
 async def test_dot_product(dut):
     """Test 4: Dot product [1,2,3,4] · [5,6,7,8] = 70"""
     dut._log.info("=== Test 4: Dot product ===")
-    clock = Clock(dut.clk, 20, units="ns")
+    clock = Clock(dut.clk, 20, unit="ns")
     cocotb.start_soon(clock.start())
 
     await reset(dut)
@@ -152,7 +162,7 @@ async def test_dot_product(dut):
 async def test_max_int8(dut):
     """Test 5: Maximum INT8 multiplication 127 * 127 = 16129"""
     dut._log.info("=== Test 5: Max INT8 ===")
-    clock = Clock(dut.clk, 20, units="ns")
+    clock = Clock(dut.clk, 20, unit="ns")
     cocotb.start_soon(clock.start())
 
     await reset(dut)
@@ -170,7 +180,7 @@ async def test_max_int8(dut):
 async def test_clear(dut):
     """Test 6: Clear sets accumulator to 0"""
     dut._log.info("=== Test 6: Clear ===")
-    clock = Clock(dut.clk, 20, units="ns")
+    clock = Clock(dut.clk, 20, unit="ns")
     cocotb.start_soon(clock.start())
 
     await reset(dut)
@@ -196,7 +206,7 @@ async def test_negative_negative(dut):
     Validates correct two's-complement signed multiplication on both operands.
     """
     dut._log.info("=== Test 7: Negative × Negative ===")
-    clock = Clock(dut.clk, 20, units="ns")
+    clock = Clock(dut.clk, 20, unit="ns")
     cocotb.start_soon(clock.start())
 
     await reset(dut)
@@ -219,7 +229,7 @@ async def test_mixed_signed_accumulate(dut):
     Validates accumulator handles signed addition with mixed-sign products.
     """
     dut._log.info("=== Test 8: Mixed signed accumulate ===")
-    clock = Clock(dut.clk, 20, units="ns")
+    clock = Clock(dut.clk, 20, unit="ns")
     cocotb.start_soon(clock.start())
 
     await reset(dut)
@@ -258,7 +268,7 @@ async def test_random_stress(dut):
     Reproducible via fixed seed.
     """
     dut._log.info("=== Test 9: Random stress (50 single MAC ops) ===")
-    clock = Clock(dut.clk, 20, units="ns")
+    clock = Clock(dut.clk, 20, unit="ns")
     cocotb.start_soon(clock.start())
     random.seed(42)  # reproducible
 
@@ -300,7 +310,7 @@ async def test_reset_recovery(dut):
       5. Verify result correct → unit fully recovered
     """
     dut._log.info("=== Test 10: Reset recovery ===")
-    clock = Clock(dut.clk, 20, units="ns")
+    clock = Clock(dut.clk, 20, unit="ns")
     cocotb.start_soon(clock.start())
 
     # Establish known state
