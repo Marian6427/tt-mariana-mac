@@ -27,6 +27,11 @@ make
 
 Should output: `TESTS=6 PASS=6 FAIL=0`
 
+## Hardware test (FPGA)
+
+Verified on the Tiny Tapeout FPGA kit (ETR demoboard + FabricFox iCE40UP5K):
+**10 / 10 hardware tests pass**. See [hardware/](hardware/README.md).
+
 ## Author
 
 Marian Topor (TG Baumont s.r.o., Slovakia)
