@@ -56,10 +56,12 @@ async def read_acc16(dut):
     # Read low byte
     dut.uio_in.value = 0b00000000  # byte_sel = 0
     await ClockCycles(dut.clk, 1)
+    dut._log.info(f"DIAG low  uo_out={dut.uo_out.value} uio_out={dut.uio_out.value}")
     low = int(dut.uo_out.value)
     # Read high byte
     dut.uio_in.value = 0b00001000  # byte_sel = 1
     await ClockCycles(dut.clk, 1)
+    dut._log.info(f"DIAG high uo_out={dut.uo_out.value} uio_out={dut.uio_out.value}")
     high = int(dut.uo_out.value)
     # Combine, treat as signed 16-bit
     raw = (high << 8) | low
